@@ -1,0 +1,1091 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Portal Power BI</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --primary: #1e3a8a;
+            --primary-dark: #1e40af;
+            --primary-light: #3b82f6;
+            --accent: #60a5fa;
+            --bg-light: #ffffff;
+            --bg-lighter: #f8f9fa;
+            --card-bg: rgba(255, 255, 255, 0.98);
+            --border: rgba(30, 58, 138, 0.3);
+            --text-primary: #1a1a1a;
+            --text-secondary: #6b7280;
+            --success: #10b981;
+            --success-dark: #059669;
+            --shadow-color: rgba(30, 58, 138, 0.15);
+        }
+
+        [data-theme="dark"] {
+            --primary: #3b82f6;
+            --primary-dark: #2563eb;
+            --primary-light: #60a5fa;
+            --accent: #93c5fd;
+            --bg-light: #1a1a1a;
+            --bg-lighter: #0f0f0f;
+            --card-bg: rgba(30, 30, 30, 0.98);
+            --border: rgba(59, 130, 246, 0.3);
+            --text-primary: #ffffff;
+            --text-secondary: #9ca3af;
+            --shadow-color: rgba(0, 0, 0, 0.5);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-lighter);
+            color: var(--text-primary);
+            overflow-x: hidden;
+            transition: background 0.3s, color 0.3s;
+        }
+
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes slideInRight { from { opacity: 0; transform: translateX(-30px); } to { opacity: 1; transform: translateX(0); } }
+        @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.02); } }
+        @keyframes float { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-10px); } }
+        @keyframes fadeInScale { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: scale(1); } }
+
+        .dashboard {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            height: 100vh;
+        }
+
+        .header {
+            background: var(--bg-light);
+            padding: 20px 30px;
+            border-bottom: 3px solid var(--primary);
+            box-shadow: 0 5px 30px var(--shadow-color);
+            z-index: 100;
+            animation: slideInRight 0.5s;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .header-left { display: flex; align-items: center; gap: 20px; }
+        .header-icon-wrapper { position: relative; }
+        
+        .header-icon-bg {
+            position: absolute;
+            inset: -5px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            border-radius: 15px;
+            filter: blur(15px);
+            opacity: 0.4;
+        }
+
+        .header-icon {
+            position: relative;
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 8px 25px rgba(30, 58, 138, 0.3);
+            transition: all 0.3s;
+        }
+
+        .header-icon:hover { transform: rotate(5deg) scale(1.05); }
+        .header-icon svg { width: 30px; height: 30px; fill: white; }
+
+        .header-title h1 {
+            font-size: 1.8em;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .header-title p { color: var(--text-secondary); font-size: 0.9em; font-weight: 500; }
+        .header-right { display: flex; align-items: center; gap: 15px; flex-wrap: wrap; }
+
+        .theme-toggle {
+            background: rgba(30, 58, 138, 0.1);
+            border: 2px solid var(--border);
+            padding: 10px;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 45px;
+            height: 45px;
+        }
+
+        .theme-toggle:hover { 
+            background: rgba(30, 58, 138, 0.2); 
+            transform: rotate(20deg) scale(1.1); 
+        }
+
+        .theme-toggle svg { width: 22px; height: 22px; fill: var(--primary); }
+
+        .user-badge {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(30, 58, 138, 0.1);
+            border: 2px solid var(--border);
+            padding: 10px 20px;
+            border-radius: 50px;
+            color: var(--primary);
+            font-weight: 700;
+            transition: all 0.3s;
+        }
+
+        .user-badge:hover { background: rgba(30, 58, 138, 0.15); transform: translateY(-2px); }
+
+        .admin-button, .suggestion-button, .logout-button {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 50px;
+            color: white;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.9em;
+            text-decoration: none;
+        }
+
+        .admin-button {
+            background: linear-gradient(135deg, #7c3aed, #6d28d9);
+            box-shadow: 0 5px 15px rgba(124, 58, 237, 0.3);
+        }
+
+        .admin-button:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(124, 58, 237, 0.4); }
+
+        .suggestion-button {
+            background: linear-gradient(135deg, var(--success), var(--success-dark));
+            box-shadow: 0 5px 15px rgba(16, 185, 129, 0.3);
+        }
+
+        .suggestion-button:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(16, 185, 129, 0.4); }
+
+        .logout-button {
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            box-shadow: 0 5px 15px rgba(30, 58, 138, 0.3);
+        }
+
+        .logout-button:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(30, 58, 138, 0.4); }
+
+        .admin-button svg, .suggestion-button svg, .logout-button svg { width: 18px; height: 18px; fill: white; }
+
+        .menu-toggle {
+            display: none;
+            background: rgba(30, 58, 138, 0.1);
+            border: 2px solid var(--border);
+            padding: 10px;
+            border-radius: 12px;
+            cursor: pointer;
+        }
+
+        .main-content {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        .sidebar {
+            width: 350px;
+            background: var(--bg-light);
+            border-right: 2px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            animation: slideInRight 0.6s;
+            box-shadow: 5px 0 20px var(--shadow-color);
+            transition: transform 0.3s ease-in-out;
+        }
+
+        .search-container {
+            padding: 25px;
+            border-bottom: 2px solid rgba(30, 58, 138, 0.2);
+            background: linear-gradient(180deg, rgba(30, 58, 138, 0.05), transparent);
+        }
+
+        .search-wrapper { position: relative; }
+        
+        .search-icon {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 20px;
+            height: 20px;
+            fill: var(--text-secondary);
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 14px 20px 14px 48px;
+            background: rgba(30, 58, 138, 0.08);
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            color: var(--text-primary);
+            font-size: 0.95em;
+            outline: none;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+
+        .search-input:focus {
+            border-color: var(--primary-light);
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
+            background: rgba(30, 58, 138, 0.12);
+        }
+
+        .reports-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+        }
+
+        .category-section {
+            margin-bottom: 30px;
+            animation: fadeInUp 0.5s both;
+        }
+
+        .category-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 18px;
+            background: linear-gradient(90deg, rgba(30, 58, 138, 0.15), transparent);
+            border-left: 4px solid var(--primary);
+            border-radius: 0 12px 12px 0;
+            margin-bottom: 15px;
+            font-weight: 700;
+            font-size: 0.95em;
+            color: var(--primary);
+            transition: all 0.3s;
+        }
+
+        .category-header:hover {
+            background: linear-gradient(90deg, rgba(30, 58, 138, 0.25), rgba(30, 58, 138, 0.05));
+            padding-left: 22px;
+        }
+
+        .category-icon {
+            width: 24px;
+            height: 24px;
+            fill: var(--primary);
+            animation: pulse 2s ease-in-out infinite alternate;
+        }
+
+        .report-item {
+            padding: 18px;
+            margin-bottom: 10px;
+            background: rgba(30, 58, 138, 0.05);
+            border: 2px solid rgba(30, 58, 138, 0.15);
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .report-item.construction {
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+
+        .report-item:not(.construction):hover {
+            border-color: var(--primary);
+            background: rgba(30, 58, 138, 0.12);
+            transform: translateX(8px);
+            box-shadow: 0 5px 15px rgba(30, 58, 138, 0.2);
+        }
+
+        .report-item.active {
+            border-color: var(--primary);
+            background: rgba(30, 58, 138, 0.2);
+            box-shadow: 0 5px 20px rgba(30, 58, 138, 0.3);
+            transform: translateX(5px);
+        }
+
+        .report-item.hidden { display: none; }
+
+        .report-title {
+            font-weight: 700;
+            margin-bottom: 6px;
+            font-size: 1em;
+            color: var(--text-primary);
+        }
+
+        .report-description {
+            font-size: 0.85em;
+            color: var(--text-secondary);
+            line-height: 1.5;
+            font-weight: 500;
+        }
+
+        .construction-badge {
+            display: inline-block;
+            background: rgba(0, 85, 255, 0.15);
+            color: #0033ffff;
+            font-size: 0.75em;
+            padding: 4px 10px;
+            border-radius: 8px;
+            font-weight: 700;
+            margin-top: 8px;
+        }
+
+        .viewer {
+            flex: 1;
+            background: var(--bg-lighter);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .report-iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+            background: white;
+        }
+
+        .no-report {
+            text-align: center;
+            color: var(--text-secondary);
+            padding: 40px;
+            animation: fadeInScale 0.5s;
+        }
+
+        .no-report-icon {
+            width: 120px;
+            height: 120px;
+            fill: rgba(30, 58, 138, 0.3);
+            animation: float 3s ease-in-out infinite;
+            margin-bottom: 30px;
+        }
+
+        .no-report-text {
+            font-size: 2em;
+            font-weight: 700;
+            margin-bottom: 10px;
+            color: var(--text-primary);
+        }
+
+        .no-report-subtext {
+            font-size: 1.1em;
+            font-weight: 500;
+        }
+
+        .admin-panel, .suggestion-modal {
+            position: fixed;
+            top: 0;
+            right: -500px;
+            width: 500px;
+            height: 100vh;
+            background: var(--bg-light);
+            box-shadow: -5px 0 30px var(--shadow-color);
+            z-index: 200;
+            transition: right 0.4s ease;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .admin-panel.open, .suggestion-modal.open { right: 0; }
+
+        .panel-header {
+            padding: 25px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .panel-title {
+            font-size: 1.5em;
+            font-weight: 800;
+        }
+
+        .panel-close-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+
+        .panel-close-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: rotate(90deg);
+        }
+
+        .panel-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 25px;
+        }
+
+        .admin-category {
+            margin-bottom: 30px;
+        }
+
+        .admin-category-title {
+            font-size: 1.1em;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--border);
+        }
+
+        .admin-report-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 15px;
+            background: rgba(30, 58, 138, 0.05);
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            margin-bottom: 10px;
+            transition: all 0.3s;
+        }
+
+        .admin-report-item:hover {
+            background: rgba(30, 58, 138, 0.1);
+            transform: translateX(5px);
+        }
+
+        .admin-report-info {
+            flex: 1;
+        }
+
+        .admin-report-name {
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+        }
+
+        .admin-report-status {
+            font-size: 0.85em;
+            color: var(--text-secondary);
+        }
+
+        .toggle-switch {
+            position: relative;
+            width: 50px;
+            height: 26px;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 26px;
+        }
+
+        .toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+        .toggle-switch input:checked + .toggle-slider {
+            background-color: var(--success);
+        }
+
+        .toggle-switch input:checked + .toggle-slider:before {
+            transform: translateX(24px);
+        }
+
+        /* Formulario de Sugerencias */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+        }
+
+        .form-input, .form-textarea {
+            width: 100%;
+            padding: 12px 16px;
+            background: rgba(30, 58, 138, 0.05);
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            color: var(--text-primary);
+            font-family: 'Inter', sans-serif;
+            font-size: 0.95em;
+            transition: all 0.3s;
+            outline: none;
+        }
+
+        .form-input:focus, .form-textarea:focus {
+            border-color: var(--primary-light);
+            background: rgba(30, 58, 138, 0.1);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        .form-textarea {
+            min-height: 150px;
+            resize: vertical;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, var(--success), var(--success-dark));
+            border: none;
+            border-radius: 10px;
+            color: white;
+            font-weight: 700;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 5px 15px rgba(16, 185, 129, 0.3);
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(16, 185, 129, 0.4);
+        }
+
+        .success-message, .error-message-form {
+            padding: 12px 16px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        .success-message {
+            background: rgba(16, 185, 129, 0.15);
+            color: var(--success);
+            border: 2px solid rgba(16, 185, 129, 0.3);
+        }
+
+        .error-message-form {
+            background: rgba(239, 68, 68, 0.15);
+            color: #dc2626;
+            border: 2px solid rgba(239, 68, 68, 0.3);
+        }
+
+        .admin-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 199;
+            display: none;
+        }
+
+        .admin-overlay.active { display: block; }
+
+        .last-login-info {
+            background: rgba(30, 58, 138, 0.05);
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            padding: 12px 16px;
+            margin-bottom: 20px;
+            font-size: 0.9em;
+            color: var(--text-secondary);
+        }
+
+        .last-login-info strong {
+            color: var(--primary);
+        }
+
+        ::-webkit-scrollbar { width: 10px; }
+        ::-webkit-scrollbar-track { background: rgba(30, 58, 138, 0.05); }
+        ::-webkit-scrollbar-thumb { background: rgba(30, 58, 138, 0.3); border-radius: 5px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(30, 58, 138, 0.5); }
+
+        .hidden { display: none !important; }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                position: fixed;
+                left: 0;
+                top: 0;
+                height: 100vh;
+                width: 80%;
+                max-width: 300px;
+                z-index: 90;
+                transform: translateX(-100%);
+            }
+            .sidebar.mobile-open { transform: translateX(0); }
+            .menu-toggle { display: block; }
+            .header-title h1 { font-size: 1.3em; }
+            .user-badge span, .logout-button span, .suggestion-button span, .admin-button span { display: none; }
+            .admin-panel, .suggestion-modal { width: 100%; right: -100%; }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard">
+        <header class="header">
+            <div class="header-content">
+                <div class="header-left">
+                    <button class="menu-toggle" onclick="toggleSidebar()">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                            <path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z" fill="#1e3a8a"/>
+                        </svg>
+                    </button>
+                    <div class="header-icon-wrapper">
+                        <div class="header-icon-bg"></div>
+                        <div class="header-icon">
+                            <svg viewBox="0 0 24 24">
+                                <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM9 17H7v-7h2v7zm4 0h-2V7h2v10zm4 0h-2v-4h2v4z"/>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="header-title">
+                        <h1>Portal de Reportes Power BI</h1>
+                        <p>Centro de Análisis y Business Intelligence</p>
+                    </div>
+                </div>
+                <div class="header-right">
+                    <button class="theme-toggle" onclick="toggleTheme()" title="Cambiar tema">
+                        <svg id="themeIcon" viewBox="0 0 24 24">
+                            <path d="M12 7c-2.76 0-5 2.24-5 5s2.24 5 5 5 5-2.24 5-5-2.24-5-5-5zM2 13h2c.55 0 1-.45 1-1s-.45-1-1-1H2c-.55 0-1 .45-1 1s.45 1 1 1zm18 0h2c.55 0 1-.45 1-1s-.45-1-1-1h-2c-.55 0-1 .45-1 1s.45 1 1 1zM11 2v2c0 .55.45 1 1 1s1-.45 1-1V2c0-.55-.45-1-1-1s-1 .45-1 1zm0 18v2c0 .55.45 1 1 1s1-.45 1-1v-2c0-.55-.45-1-1-1s-1 .45-1 1zM5.99 4.58c-.39-.39-1.03-.39-1.41 0-.39.39-.39 1.03 0 1.41l1.06 1.06c.39.39 1.03.39 1.41 0s.39-1.03 0-1.41L5.99 4.58zm12.37 12.37c-.39-.39-1.03-.39-1.41 0-.39.39-.39 1.03 0 1.41l1.06 1.06c.39.39 1.03.39 1.41 0 .39-.39.39-1.03 0-1.41l-1.06-1.06zm1.06-10.96c.39-.39.39-1.03 0-1.41-.39-.39-1.03-.39-1.41 0l-1.06 1.06c-.39.39-.39 1.03 0 1.41s1.03.39 1.41 0l1.06-1.06zM7.05 18.36c.39-.39.39-1.03 0-1.41-.39-.39-1.03-.39-1.41 0l-1.06 1.06c-.39.39-.39 1.03 0 1.41s1.03.39 1.41 0l1.06-1.06z"/>
+                        </svg>
+                    </button>
+                    <div class="user-badge">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+                        </svg>
+                        <span>{{ user.username }}</span>
+                    </div>
+                    {% if is_admin %}
+                    <button class="admin-button" onclick="toggleAdminPanel()">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M19.14,12.94c0.04-0.3,0.06-0.61,0.06-0.94c0-0.32-0.02-0.64-0.07-0.94l2.03-1.58c0.18-0.14,0.23-0.41,0.12-0.61 l-1.92-3.32c-0.12-0.22-0.37-0.29-0.59-0.22l-2.39,0.96c-0.5-0.38-1.03-0.7-1.62-0.94L14.4,2.81c-0.04-0.24-0.24-0.41-0.48-0.41 h-3.84c-0.24,0-0.43,0.17-0.47,0.41L9.25,5.35C8.66,5.59,8.12,5.92,7.63,6.29L5.24,5.33c-0.22-0.08-0.47,0-0.59,0.22L2.74,8.87 C2.62,9.08,2.66,9.34,2.86,9.48l2.03,1.58C4.84,11.36,4.8,11.69,4.8,12s0.02,0.64,0.07,0.94l-2.03,1.58 c-0.18,0.14-0.23,0.41-0.12,0.61l1.92,3.32c0.12,0.22,0.37,0.29,0.59,0.22l2.39-0.96c0.5,0.38,1.03,0.7,1.62,0.94l0.36,2.54 c0.05,0.24,0.24,0.41,0.48,0.41h3.84c0.24,0,0.44-0.17,0.47-0.41l0.36-2.54c0.59-0.24,1.13-0.56,1.62-0.94l2.39,0.96 c0.22,0.08,0.47,0,0.59-0.22l1.92-3.32c0.12-0.22,0.07-0.47-0.12-0.61L19.14,12.94z M12,15.6c-1.98,0-3.6-1.62-3.6-3.6 s1.62-3.6,3.6-3.6s3.6,1.62,3.6,3.6S13.98,15.6,12,15.6z"/>
+                        </svg>
+                        <span>Admin</span>
+                    </button>
+                    {% endif %}
+                    <button class="suggestion-button" onclick="toggleSuggestionModal()">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H6l-2 2V4h16v12z"/>
+                            <path d="M7 9h2v2H7zm4 0h2v2h-2zm4 0h2v2h-2z"/>
+                        </svg>
+                        <span>Sugerencias</span>
+                    </button>
+                    <a href="{% url 'logout' %}" class="logout-button">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z"/>
+                        </svg>
+                        <span>Cerrar Sesión</span>
+                    </a>
+                </div>
+            </div>
+        </header>
+
+        <div class="main-content">
+            <aside class="sidebar" id="sidebar">
+                <div class="search-container">
+                    {% if last_login %}
+                    <div class="last-login-info">
+                        <strong>Último acceso:</strong><br>
+                        {{ last_login.login_time|date:"d/m/Y H:i:s" }}
+                    </div>
+                    {% endif %}
+                    <div class="search-wrapper">
+                        <svg class="search-icon" viewBox="0 0 24 24">
+                            <path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zM9.5 14C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/>
+                        </svg>
+                        <input type="text" id="searchInput" class="search-input" placeholder="Buscar reportes..." onkeyup="filterReports()">
+                    </div>
+                </div>
+                <div class="reports-list" id="reportsList">
+                    {% for category, reports in reports_by_category.items %}
+                    <div class="category-section">
+                        <div class="category-header">
+                            <svg class="category-icon" viewBox="0 0 24 24">
+                                <path d="M20 6h-8l-2-2H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm0 12H4V8h16v10z"/>
+                            </svg>
+                            {{ category }}
+                        </div>
+                        {% for report in reports %}
+                        <div class="report-item {% if report.is_construction %}construction{% endif %} {% if report.is_hidden %}hidden{% endif %}" 
+                             data-url="{{ report.url }}" 
+                             data-id="{{ report.id }}"
+                             data-search="{{ category|lower }} {{ report.title|lower }} {{ report.description|lower }}"
+                             {% if not report.is_construction %}onclick="loadReport(this, {{ report.id }})"{% endif %}>
+                            <p class="report-title">{{ report.title }}</p>
+                            <p class="report-description">{{ report.description }}</p>
+                            {% if report.is_construction %}
+                            <span class="construction-badge">🚧 En Construcción</span>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% endfor %}
+                </div>
+            </aside>
+
+            <div class="viewer">
+                <div id="noReportSelected" class="no-report">
+                    <svg class="no-report-icon" viewBox="0 0 24 24">
+                        <path d="M13 14h-2V9h2v5zm0 2h-2v2h2v-2zM19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V5h14v14z"/>
+                    </svg>
+                    <p class="no-report-text">Selecciona un Reporte</p>
+                    <p class="no-report-subtext">Explora los paneles de análisis a la izquierda para empezar.</p>
+                </div>
+                <iframe id="reportIframe" class="report-iframe hidden" src="" allowFullScreen="true"></iframe>
+            </div>
+        </div>
+    </div>
+
+    {% if is_admin %}
+    <div class="admin-overlay" id="adminOverlay" onclick="closeAllPanels()"></div>
+    <div class="admin-panel" id="adminPanel">
+        <div class="panel-header">
+            <h2 class="panel-title">⚙️ Panel de Administración</h2>
+            <button class="panel-close-btn" onclick="toggleAdminPanel()">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="white">
+                    <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/>
+                </svg>
+            </button>
+        </div>
+        <div class="panel-content" id="adminPanelContent">
+            {% for category, reports in reports_by_category.items %}
+            <div class="admin-category">
+                <div class="admin-category-title">{{ category }}</div>
+                {% for report in reports %}
+                <div class="admin-report-item">
+                    <div class="admin-report-info">
+                        <div class="admin-report-name">{{ report.title }}</div>
+                        <div class="admin-report-status">
+                            {% if report.is_hidden %}🔒 Oculto{% else %}👁️ Visible{% endif %}
+                        </div>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" {% if not report.is_hidden %}checked{% endif %} 
+                               onchange="toggleReportVisibility({{ report.id }}, this)">
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+                {% endfor %}
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="admin-overlay suggestion-overlay" id="suggestionOverlay" onclick="closeSuggestionModal()"></div>
+    <div class="suggestion-modal" id="suggestionModal">
+        <div class="panel-header">
+            <h2 class="panel-title">💡 Enviar Sugerencia</h2>
+            <button class="panel-close-btn" onclick="toggleSuggestionModal()">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="white">
+                    <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/>
+                </svg>
+            </button>
+        </div>
+        <div class="panel-content">
+            <div id="suggestionMessage"></div>
+            <form id="suggestionForm">
+                <div class="form-group">
+                    <label class="form-label" for="suggestionSubject">Asunto</label>
+                    <input type="text" id="suggestionSubject" class="form-input" placeholder="Título de tu sugerencia" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="suggestionMessage">Mensaje</label>
+                    <textarea id="suggestionText" class="form-textarea" placeholder="Describe tu sugerencia, mejora o problema..." required></textarea>
+                </div>
+                <button type="submit" class="submit-btn">Enviar Sugerencia</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function toggleTheme() {
+            const html = document.documentElement;
+            const currentTheme = html.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            html.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+            
+            const themeIcon = document.getElementById('themeIcon');
+            if (newTheme === 'dark') {
+                themeIcon.innerHTML = '<path d="M9 2c-1.05 0-2.05.16-3 .46 4.06 1.27 7 5.06 7 9.54 0 4.48-2.94 8.27-7 9.54.95.3 1.95.46 3 .46 5.52 0 10-4.48 10-10S14.52 2 9 2z"/>';
+            } else {
+                themeIcon.innerHTML = '<path d="M12 7c-2.76 0-5 2.24-5 5s2.24 5 5 5 5-2.24 5-5-2.24-5-5-5zM2 13h2c.55 0 1-.45 1-1s-.45-1-1-1H2c-.55 0-1 .45-1 1s.45 1 1 1zm18 0h2c.55 0 1-.45 1-1s-.45-1-1-1h-2c-.55 0-1 .45-1 1s.45 1 1 1zM11 2v2c0 .55.45 1 1 1s1-.45 1-1V2c0-.55-.45-1-1-1s-1 .45-1 1zm0 18v2c0 .55.45 1 1 1s1-.45 1-1v-2c0-.55-.45-1-1-1s-1 .45-1 1zM5.99 4.58c-.39-.39-1.03-.39-1.41 0-.39.39-.39 1.03 0 1.41l1.06 1.06c.39.39 1.03.39 1.41 0s.39-1.03 0-1.41L5.99 4.58zm12.37 12.37c-.39-.39-1.03-.39-1.41 0-.39.39-.39 1.03 0 1.41l1.06 1.06c.39.39 1.03.39 1.41 0 .39-.39.39-1.03 0-1.41l-1.06-1.06zm1.06-10.96c.39-.39.39-1.03 0-1.41-.39-.39-1.03-.39-1.41 0l-1.06 1.06c-.39.39-.39 1.03 0 1.41s1.03.39 1.41 0l1.06-1.06zM7.05 18.36c.39-.39.39-1.03 0-1.41-.39-.39-1.03-.39-1.41 0l-1.06 1.06c-.39.39-.39 1.03 0 1.41s1.03.39 1.41 0l1.06-1.06z"/>';
+            }
+        }
+
+        function loadReport(element, reportId) {
+            document.querySelectorAll('.report-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            
+            element.classList.add('active');
+            
+            const url = element.getAttribute('data-url');
+            const iframe = document.getElementById('reportIframe');
+            
+            document.getElementById('noReportSelected').classList.add('hidden');
+            iframe.classList.remove('hidden');
+            
+            if (url && url.startsWith('https://')) {
+                iframe.src = url;
+                
+                // Registrar acceso al reporte
+                trackReportAccess(reportId);
+            }
+            
+            if (window.innerWidth <= 768) {
+                document.getElementById('sidebar').classList.remove('mobile-open');
+            }
+        }
+
+        function trackReportAccess(reportId) {
+            fetch('{% url "track_report" %}', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': getCookie('csrftoken')
+                },
+                body: JSON.stringify({ report_id: reportId })
+            });
+        }
+
+        function filterReports() {
+            const searchInput = document.getElementById('searchInput');
+            const filter = searchInput.value.toLowerCase();
+            const reportItems = document.querySelectorAll('.report-item');
+            
+            reportItems.forEach(item => {
+                if (item.classList.contains('hidden')) return;
+                
+                const searchData = item.getAttribute('data-search');
+                if (searchData.includes(filter)) {
+                    item.style.display = '';
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+            
+            document.querySelectorAll('.category-section').forEach(section => {
+                const visibleReports = section.querySelectorAll('.report-item:not([style*="display: none"]):not(.hidden)');
+                if (visibleReports.length === 0) {
+                    section.style.display = 'none';
+                } else {
+                    section.style.display = '';
+                }
+            });
+        }
+
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('mobile-open');
+        }
+
+        function toggleAdminPanel() {
+            const panel = document.getElementById('adminPanel');
+            const overlay = document.getElementById('adminOverlay');
+            const suggestionModal = document.getElementById('suggestionModal');
+            
+            // Cerrar modal de sugerencias si está abierto
+            if (suggestionModal.classList.contains('open')) {
+                toggleSuggestionModal();
+            }
+            
+            if (panel.classList.contains('open')) {
+                panel.classList.remove('open');
+                overlay.classList.remove('active');
+            } else {
+                panel.classList.add('open');
+                overlay.classList.add('active');
+            }
+        }
+
+        function toggleSuggestionModal() {
+            const modal = document.getElementById('suggestionModal');
+            const overlay = document.getElementById('suggestionOverlay');
+            const adminPanel = document.getElementById('adminPanel');
+            
+            // Cerrar panel admin si está abierto
+            if (adminPanel && adminPanel.classList.contains('open')) {
+                toggleAdminPanel();
+            }
+            
+            if (modal.classList.contains('open')) {
+                modal.classList.remove('open');
+                overlay.classList.remove('active');
+            } else {
+                modal.classList.add('open');
+                overlay.classList.add('active');
+            }
+        }
+
+        function closeAllPanels() {
+            const adminPanel = document.getElementById('adminPanel');
+            const adminOverlay = document.getElementById('adminOverlay');
+            
+            if (adminPanel && adminPanel.classList.contains('open')) {
+                adminPanel.classList.remove('open');
+                adminOverlay.classList.remove('active');
+            }
+        }
+
+        function closeSuggestionModal() {
+            const modal = document.getElementById('suggestionModal');
+            const overlay = document.getElementById('suggestionOverlay');
+            
+            if (modal.classList.contains('open')) {
+                modal.classList.remove('open');
+                overlay.classList.remove('active');
+            }
+        }
+
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+
+        function toggleReportVisibility(reportId, checkbox) {
+            const csrftoken = getCookie('csrftoken');
+            
+            fetch('{% url "toggle_report" %}', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': csrftoken
+                },
+                body: JSON.stringify({ report_id: reportId })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    const reportItem = document.querySelector(`.report-item[data-id="${reportId}"]`);
+                    if (reportItem) {
+                        if (data.is_visible) {
+                            reportItem.classList.remove('hidden');
+                        } else {
+                            reportItem.classList.add('hidden');
+                        }
+                    }
+                    
+                    const statusDiv = checkbox.closest('.admin-report-item').querySelector('.admin-report-status');
+                    if (statusDiv) {
+                        statusDiv.textContent = data.is_visible ? '👁️ Visible' : '🔒 Oculto';
+                    }
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                checkbox.checked = !checkbox.checked;
+            });
+        }
+
+        // Formulario de sugerencias
+        document.addEventListener('DOMContentLoaded', function() {
+            const form = document.getElementById('suggestionForm');
+            if (form) {
+                form.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    
+                    const subject = document.getElementById('suggestionSubject').value.trim();
+                    const message = document.getElementById('suggestionText').value.trim();
+                    const messageDiv = document.getElementById('suggestionMessage');
+                    
+                    if (!subject || !message) {
+                        messageDiv.innerHTML = '<div class="error-message-form">Por favor completa todos los campos</div>';
+                        return;
+                    }
+                    
+                    fetch('{% url "submit_suggestion" %}', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-CSRFToken': getCookie('csrftoken')
+                        },
+                        body: JSON.stringify({
+                            subject: subject,
+                            message: message
+                        })
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            messageDiv.innerHTML = '<div class="success-message">✅ ' + data.message + '</div>';
+                            document.getElementById('suggestionSubject').value = '';
+                            document.getElementById('suggestionText').value = '';
+                            
+                            setTimeout(() => {
+                                toggleSuggestionModal();
+                                messageDiv.innerHTML = '';
+                            }, 2000);
+                        } else {
+                            messageDiv.innerHTML = '<div class="error-message-form">❌ ' + data.error + '</div>';
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error:', error);
+                        messageDiv.innerHTML = '<div class="error-message-form">❌ Error al enviar la sugerencia</div>';
+                    });
+                });
+            }
+        });
+
+        // Inicializar tema
+        document.addEventListener('DOMContentLoaded', () => {
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            document.documentElement.setAttribute('data-theme', savedTheme);
+            
+            const themeIcon = document.getElementById('themeIcon');
+            if (savedTheme === 'dark') {
+                themeIcon.innerHTML = '<path d="M9 2c-1.05 0-2.05.16-3 .46 4.06 1.27 7 5.06 7 9.54 0 4.48-2.94 8.27-7 9.54.95.3 1.95.46 3 .46 5.52 0 10-4.48 10-10S14.52 2 9 2z"/>';
+            }
+        });
+    </script>
+</body>
+</html>
